@@ -61,42 +61,40 @@ function setupScrollspy() {
     return;
   }
 
-  const observerOptions = {
-    root: null,
-    rootMargin: "0px",
-    threshold: 0.4,
-  };
+  // Highlight the last section whose top has come near the top of the
+  // screen; at the end of the page, always highlight the last one
+  let scrollspyTicking = false;
+  function updateActiveLink() {
+    scrollspyTicking = false;
+    const line = window.innerHeight * 0.2;
+    const atBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 4;
 
-  let activeSectionId = null;
-  const observerCallback = (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        activeSectionId = entry.target.id;
-      }
+    let active = sections[0];
+    sections.forEach((section) => {
+      if (section.getBoundingClientRect().top <= line) active = section;
     });
+    if (atBottom) active = sections[sections.length - 1];
 
     navLinks.forEach((link) => {
-      link.classList.remove("current-section-link");
-      const linkHref = link.getAttribute("href");
-      const linkSectionId = linkHref ? linkHref.substring(1) : null;
-
-      if (linkSectionId && linkSectionId === activeSectionId) {
-        link.classList.add("current-section-link");
-      }
+      link.classList.toggle(
+        "current-section-link",
+        link.getAttribute("href") === `#${active.id}`
+      );
     });
-  };
+  }
 
-  const observer = new IntersectionObserver(observerCallback, observerOptions);
-  sections.forEach((section) => {
-    observer.observe(section);
-  });
-
-  if (navLinks.length > 0 && window.scrollY < 100) {
-    const firstLink = document.querySelector('#menu a.li-nav[href^="#"]');
-    if (firstLink) {
-      firstLink.classList.add("current-section-link");
+  function requestActiveLinkUpdate() {
+    if (!scrollspyTicking) {
+      scrollspyTicking = true;
+      requestAnimationFrame(updateActiveLink);
     }
   }
+
+  window.addEventListener("scroll", requestActiveLinkUpdate, { passive: true });
+  window.addEventListener("resize", requestActiveLinkUpdate, { passive: true });
+  updateActiveLink();
 
   const left_in_observer = new IntersectionObserver(
     (entries) => {
@@ -210,6 +208,109 @@ function setupTimelineAnimation() {
   });
 }
 
+// Featured cards: staggered entrance, then a springy tilt toward the cursor
+function setupFeaturedCards() {
+  const cards = document.querySelectorAll(".featured-card");
+  if (!cards.length || !("IntersectionObserver" in window)) return;
+
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry, i) => {
+          entry.target.style.setProperty("--reveal-delay", `${i * 70}ms`);
+          entry.target.classList.add("revealed");
+          reveal.unobserve(entry.target);
+        });
+    },
+    { threshold: 0.1 }
+  );
+  cards.forEach((card) => {
+    card.classList.add("will-reveal");
+    reveal.observe(card);
+  });
+
+  const canTilt =
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!canTilt) return;
+
+  const MAX_TILT = 6; // degrees
+  const STIFFNESS = 170;
+  const DAMPING = 20;
+
+  cards.forEach((card) => {
+    const glow = document.createElement("span");
+    glow.className = "featured-glow";
+    glow.setAttribute("aria-hidden", "true");
+    card.appendChild(glow);
+
+    const current = { x: 0, y: 0 };
+    const velocity = { x: 0, y: 0 };
+    const target = { x: 0, y: 0 };
+    let rect = null;
+    let frame = 0;
+    let last = 0;
+
+    function step(now) {
+      const dt = Math.min((now - last) / 1000, 1 / 30);
+      last = now;
+      let moving = false;
+      for (const axis of ["x", "y"]) {
+        const force =
+          (target[axis] - current[axis]) * STIFFNESS - velocity[axis] * DAMPING;
+        velocity[axis] += force * dt;
+        current[axis] += velocity[axis] * dt;
+        if (
+          Math.abs(target[axis] - current[axis]) > 0.01 ||
+          Math.abs(velocity[axis]) > 0.01
+        ) {
+          moving = true;
+        }
+      }
+      const resting = !moving && target.x === 0 && target.y === 0;
+      card.style.transform = resting
+        ? ""
+        : `perspective(900px) rotateX(${current.x}deg) rotateY(${current.y}deg)`;
+      frame = moving ? requestAnimationFrame(step) : 0;
+    }
+
+    function start() {
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    }
+
+    card.addEventListener("pointermove", (event) => {
+      // Measured on the first move only, so the tilt does not feed back into it
+      if (!rect) {
+        const box = card.getBoundingClientRect();
+        rect = {
+          left: box.left + window.scrollX,
+          top: box.top + window.scrollY,
+          width: box.width,
+          height: box.height,
+        };
+      }
+      const x = event.pageX - rect.left;
+      const y = event.pageY - rect.top;
+      const clamp = (n) => Math.max(-1, Math.min(1, n));
+      target.y = clamp((x / rect.width) * 2 - 1) * MAX_TILT;
+      target.x = clamp((y / rect.height) * 2 - 1) * -MAX_TILT;
+      glow.style.transform = `translate(${x}px, ${y}px)`;
+      start();
+    });
+
+    card.addEventListener("pointerleave", () => {
+      rect = null;
+      target.x = 0;
+      target.y = 0;
+      start();
+    });
+  });
+}
+
 // Global safety fallbacks for card hover
 window.onCardEnter = function (year) {
   const node = document.getElementById(`node-${year}`);
@@ -224,6 +325,7 @@ function initUI() {
   setupNav();
   setupScrollspy();
   setupTimelineAnimation();
+  setupFeaturedCards();
 }
 
 // Run immediately since script is at bottom of body, and listen to DOMContentLoaded as fallback
@@ -962,10 +1064,11 @@ async function initThree() {
       const fadeThreshold = window.innerHeight * 0.75;
       const fade = Math.max(0, 1.0 - scrollDist / fadeThreshold);
       const baseMobileOpacity = 0.5;
+      const baseDesktopOpacity = 0.55;
       const targetOpacity =
         window.innerWidth < 992
           ? (fade * baseMobileOpacity).toFixed(3)
-          : fade.toFixed(3);
+          : (fade * baseDesktopOpacity).toFixed(3);
       if (canvasContainer) {
         canvasContainer.style.opacity = targetOpacity;
       }
