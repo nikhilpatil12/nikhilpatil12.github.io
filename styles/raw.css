@@ -18,6 +18,39 @@
     --grey: rgb(136, 146, 176);
 }
 
+/* Blend between the homepage and /apps/. Keep in step with apps/index.html. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+::view-transition {
+    background: #0a192f;
+}
+
+::view-transition-old(root) {
+    animation: page-out 160ms ease both;
+}
+
+::view-transition-new(root) {
+    animation:
+        page-in 320ms ease 140ms both,
+        page-rise 500ms cubic-bezier(0.23, 1, 0.32, 1) 140ms both;
+}
+
+@keyframes page-out {
+    to { opacity: 0; }
+}
+
+@keyframes page-in {
+    from { opacity: 0; }
+}
+
+@keyframes page-rise {
+    from { transform: translateY(40px); }
+}
+
 ::-webkit-scrollbar {
     width: 4px;
 }
@@ -453,6 +486,33 @@ section h2 {
     .featured-glow {
         display: none;
     }
+}
+
+/* Section content: moves into place as it is scrolled to. script.js adds
+   these classes and removes them afterwards, so hover styles are unaffected.
+   The section prefix outranks the timeline cards' own transition. */
+section .section-item {
+    opacity: 0;
+    translate: 0 36px;
+}
+
+@media (min-width: 1024px) {
+    /* Timeline cards come in from their own side of the line */
+    section .section-item.from-left {
+        translate: -32px 0;
+    }
+
+    section .section-item.from-right {
+        translate: 32px 0;
+    }
+}
+
+section .section-item.section-item-in {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity 450ms ease var(--item-delay, 0ms),
+        translate 650ms cubic-bezier(0.23, 1, 0.32, 1) var(--item-delay, 0ms);
 }
 
 /* Work with me */

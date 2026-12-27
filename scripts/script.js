@@ -311,6 +311,122 @@ function setupFeaturedCards() {
   });
 }
 
+// Section headings: decode from random characters the first time they appear.
+// The real text stays in the heading for screen readers throughout.
+function setupHeadingDecode() {
+  if (
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789<>/=+*#";
+  const DURATION = 450;
+  const SWAP_EVERY = 45; // ms between new random characters
+
+  function decode(heading) {
+    const text = heading.textContent;
+    const label = document.createElement("span");
+    label.className = "sr-only";
+    label.textContent = text;
+    const display = document.createElement("span");
+    display.setAttribute("aria-hidden", "true");
+
+    const started = performance.now();
+    let lastSwap = -Infinity;
+
+    function frame(now) {
+      const progress = Math.min(1, Math.max(0, now - started) / DURATION);
+      if (progress === 1) {
+        heading.textContent = text;
+        return;
+      }
+      if (now - lastSwap >= SWAP_EVERY) {
+        lastSwap = now;
+        const locked = Math.floor(progress * text.length);
+        display.textContent = Array.from(text, (char, i) =>
+          i < locked || char === " "
+            ? char
+            : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+        ).join("");
+      }
+      requestAnimationFrame(frame);
+    }
+
+    heading.replaceChildren(label, display);
+    frame(started);
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        decode(entry.target);
+      });
+    },
+    { threshold: 0.5 }
+  );
+  document
+    .querySelectorAll("section[id] h2")
+    .forEach((heading) => observer.observe(heading));
+}
+
+// Section content: each piece moves into place the first time it is reached
+function setupSectionTransitions() {
+  if (
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  const STAGGER = 50; // ms between pieces that arrive together
+  const MAX_STEPS = 10;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach(({ target }, i) => {
+          observer.unobserve(target);
+          const delay = Math.min(i, MAX_STEPS) * STAGGER;
+          target.style.setProperty("--item-delay", `${delay}ms`);
+          target.classList.add("section-item-in");
+          setTimeout(() => {
+            target.classList.remove(
+              "section-item",
+              "section-item-in",
+              "from-left",
+              "from-right"
+            );
+            target.style.removeProperty("--item-delay");
+          }, delay + 700);
+        });
+    },
+    { rootMargin: "0px 0px -12% 0px" }
+  );
+
+  document
+    .querySelectorAll(
+      "#about p, #skills .grid > div, #timelineContainer .timeline-card, #contact > div:first-of-type, #contact .work-panel"
+    )
+    .forEach((item) => {
+      // Leave anything already on screen alone, so it does not blink out
+      const box = item.getBoundingClientRect();
+      if (box.top < window.innerHeight && box.bottom > 0) return;
+
+      item.classList.add("section-item");
+      if (item.querySelector(".connector-line-left")) {
+        item.classList.add("from-left");
+      } else if (item.querySelector(".connector-line-right")) {
+        item.classList.add("from-right");
+      }
+      observer.observe(item);
+    });
+}
+
 // Global safety fallbacks for card hover
 window.onCardEnter = function (year) {
   const node = document.getElementById(`node-${year}`);
@@ -326,6 +442,8 @@ function initUI() {
   setupScrollspy();
   setupTimelineAnimation();
   setupFeaturedCards();
+  setupHeadingDecode();
+  setupSectionTransitions();
 }
 
 // Run immediately since script is at bottom of body, and listen to DOMContentLoaded as fallback
