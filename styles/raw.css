@@ -18,13 +18,8 @@
     --grey: rgb(136, 146, 176);
 }
 
-/* Blend between the homepage and /apps/. Keep in step with apps/index.html. */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-        navigation: auto;
-    }
-}
-
+/* Blend between the homepage and /apps/. Keep in step with apps/index.html.
+   The rule that turns it on is at the top of index.html. */
 ::view-transition {
     background: #0a192f;
 }

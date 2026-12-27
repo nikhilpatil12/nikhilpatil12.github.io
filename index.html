@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en" class="scroll-smooth">
     <head>
+        <!-- Allows the blend to and from /apps/. It must come before the ad script,
+             which can run before styles.css loads and make browsers skip the blend. -->
+        <style>
+            @media (prefers-reduced-motion: no-preference) {
+                @view-transition {
+                    navigation: auto;
+                }
+            }
+        </style>
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1262734601490698"
              crossorigin="anonymous"></script>
         <title>Nikhil Patil</title>
