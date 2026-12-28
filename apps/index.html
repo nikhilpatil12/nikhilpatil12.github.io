@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apps by Nikhil Patil: Past Me Called, Ember and Blaze Feeds</title>
-<meta name="description" content="Download links for Past Me Called, a voice diary that calls you back, Ember, a days-since counter, and Blaze Feeds, an RSS reader.">
+<meta name="description" content="Download links for Past Me Called, a voice diary that calls you back, Ember, a days-since counter, and Blaze Feeds, an RSS reader. Plus apps and games for Playdate.">
 <link rel="canonical" href="https://www.nikpatil.com/apps/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nikhil Patil">
@@ -24,108 +24,93 @@
   color-scheme: dark;
   --primary: #0a192f;
   --secondary: #64ffda;
-  --navy-light: #112240;
   --text: #ccd6f6;
+  --muted: #a3b1c6;
+  --playdate: #ffc500;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html {
-  background: var(--primary);
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+html { background: var(--primary); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
-  max-width: 40rem;
+  max-width: 66rem;
   margin: 0 auto;
   padding: 1rem 1.25rem 3rem;
   color: var(--text);
-  font: 1rem/1.6 "Lucida Console", "Courier New", monospace;
+  font: 0.9375rem/1.55 "Lucida Console", "Courier New", monospace;
 }
-h1, h2, p { margin: 0; }
-h1 {
-  color: var(--secondary);
-  font-size: clamp(1.25rem, 7.1vw, 2.5rem);
-  line-height: 1.2;
-}
-.home {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--text);
-  font-size: 0.875rem;
-  text-underline-offset: 4px;
-}
-main {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-}
-.app {
-  padding: 1.25rem;
-  border: 1px solid rgba(100, 255, 218, 0.3);
-  border-radius: 0.5rem;
-  background: var(--navy-light);
-  scroll-margin-top: 1rem;
-}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1 { color: var(--secondary); font-size: clamp(1.25rem, 7.1vw, 2.5rem); line-height: 1.2; }
+h2, h3 { color: #fff; font-size: 1.125rem; line-height: 1.3; }
+a { color: var(--secondary); text-underline-offset: 4px; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.home { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-size: 0.875rem; }
+.note { color: var(--muted); font-size: 0.8125rem; font-weight: normal; }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Phone apps */
+.phone { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.app { display: grid; grid-template-columns: 4rem minmax(0, 1fr); column-gap: 1rem; align-content: start; scroll-margin-top: 1rem; }
+.app img { display: block; width: 4rem; height: 4rem; border-radius: 22.5%; }
+.app .what { margin-top: 0.375rem; }
 /* The app a post linked to */
-.app:target {
-  border-color: var(--secondary);
-  box-shadow: 0 0 0 1px var(--secondary);
-}
-.about {
+.app:target h2 { color: var(--secondary); }
+
+/* Playdate: the console's own home screen, with each title's launcher card */
+.playdate { margin-top: 2rem; scroll-margin-top: 1rem; }
+.playdate > h2 { color: var(--secondary); font-size: clamp(1.125rem, 5vw, 1.5rem); }
+.menu {
+  --ink: #23211d;
+  --paper: #dcd8cc;
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  column-gap: 1rem;
-  align-items: center;
-}
-.about img {
-  display: block;
-  width: 5rem;
-  height: 5rem;
-  border-radius: 22.5%;
-}
-h2 {
-  color: #fff;
-  font-size: 1.25rem;
-  line-height: 1.3;
-}
-.runs-on {
-  margin-top: 0.25rem;
-  color: #a3b1c6;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0.875rem;
+  margin: 1.125rem 0.375rem 0.375rem;
+  padding: 0.875rem;
+  border: 0.625rem solid var(--ink);
+  border-radius: 1.25rem;
+  outline: 0.375rem solid var(--playdate);
+  outline-offset: -1px;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 0.8125rem;
+  line-height: 1.4;
+  list-style: none;
 }
-.what { margin-top: 1rem; }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
+.menu li { position: relative; scroll-margin-top: 1rem; }
+.menu a { color: inherit; }
+.menu h3 { font-size: inherit; line-height: 0; }
+.menu h3 a { display: block; border-radius: 0.375rem; box-shadow: 0 0 0 2px var(--ink); }
+/* The whole cell opens itch.io */
+.menu h3 a::after { content: ""; position: absolute; inset: 0; }
+.card { display: block; position: relative; overflow: hidden; border-radius: 0.375rem; }
+.card img { display: block; width: 100%; height: auto; }
+.menu p { margin-top: 0.625rem; }
+.menu .demo { position: relative; z-index: 1; display: inline-block; font-weight: bold; }
+.menu .demo::before { content: ""; position: absolute; inset: -0.625rem -0.5rem; }
+.menu .about { align-self: center; }
+.menu .about p { margin: 0; }
+/* Selected, as on the console */
+.menu h3 a:focus-visible, .menu li:target h3 a { outline: none; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper), 0 0 0 9px var(--ink); }
+.menu .demo:focus-visible, .menu .about a:focus-visible { outline-color: var(--ink); }
+
+@media (min-width: 48rem) {
+  .phone { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .phone .links a { min-height: 2rem; }
 }
-.btn {
-  display: flex;
-  flex: 1 1 11rem;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--secondary);
-  border-radius: 0.375rem;
-  background: var(--secondary);
-  color: var(--primary);
-  font-weight: bold;
-  text-align: center;
-  text-decoration: none;
-}
-.btn.site {
-  flex-basis: 100%;
-  background: transparent;
-  color: var(--secondary);
-  font-weight: normal;
+@media (min-width: 40rem) {
+  .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; padding: 1.375rem; font-size: 0.875rem; }
 }
 @media (hover: hover) {
-  .btn:hover { border-color: var(--text); background: var(--text); color: var(--primary); }
-  .home:hover { color: #fff; }
+  .home:hover, .links a:hover { color: #fff; }
+  .menu li:hover h3 a { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper), 0 0 0 9px var(--ink); }
 }
-a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* Nitrate and Radiator have animated cards, which play while selected */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card::after { content: ""; position: absolute; inset: 0; background-size: 100% 100%; }
+  #nitrate:hover .card::after { background-image: url(/apps/playdate/nitrate-selected.webp); }
+  #radiator:hover .card::after { background-image: url(/apps/playdate/radiator-selected.webp); }
+}
+
 /* Blend between this page and the homepage. Keep in step with styles/raw.css. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -167,49 +152,70 @@ a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 </header>
 <main>
   <!-- Newest first. Posts link to these ids, so don't rename them. -->
-  <article class="app" id="past-me-called">
-    <div class="about">
-      <img src="/apps/past-me-called.webp" alt="" width="80" height="80">
+  <div class="phone">
+    <article class="app" id="past-me-called">
+      <img src="/apps/past-me-called.webp" alt="" width="64" height="64">
       <div>
         <h2>Past Me Called</h2>
-        <p class="runs-on">iPhone, iOS 26 or later</p>
+        <p class="note">iPhone, iOS 26 or later</p>
+        <p class="what">A voice diary styled as an answering machine that calls you back in a day, a week, a month and a year.</p>
+        <div class="links">
+          <a href="https://apps.apple.com/us/app/past-me-called-voice-diary/id6851051451" aria-label="Past Me Called on the App Store">App Store</a>
+        </div>
       </div>
-    </div>
-    <p class="what">A voice diary styled as an answering machine that calls you back in a day, a week, a month and a year.</p>
-    <div class="links">
-      <a class="btn" href="https://apps.apple.com/us/app/past-me-called-voice-diary/id6851051451" aria-label="Past Me Called on the App Store">App Store</a>
-    </div>
-  </article>
-
-  <article class="app" id="ember">
-    <div class="about">
-      <img src="/apps/ember.webp" alt="" width="80" height="80">
+    </article>
+    <article class="app" id="ember">
+      <img src="/apps/ember.webp" alt="" width="64" height="64">
       <div>
         <h2>Ember</h2>
-        <p class="runs-on">iPhone, iOS 17 or later</p>
+        <p class="note">iPhone, iOS 17 or later</p>
+        <p class="what">Counts the time since something happened, from your last cigarette to your last haircut.</p>
+        <div class="links">
+          <a href="https://apps.apple.com/us/app/ember-streak-days-since/id6848653092" aria-label="Ember on the App Store">App Store</a>
+        </div>
       </div>
-    </div>
-    <p class="what">Counts the time since something happened, from your last cigarette to your last haircut.</p>
-    <div class="links">
-      <a class="btn" href="https://apps.apple.com/us/app/ember-streak-days-since/id6848653092" aria-label="Ember on the App Store">App Store</a>
-    </div>
-  </article>
-
-  <article class="app" id="blaze-feeds">
-    <div class="about">
-      <img src="/apps/blaze-feeds.webp" alt="" width="80" height="80">
+    </article>
+    <article class="app" id="blaze-feeds">
+      <img src="/apps/blaze-feeds.webp" alt="" width="64" height="64">
       <div>
         <h2>Blaze Feeds</h2>
-        <p class="runs-on">iPhone and Android</p>
+        <p class="note">iPhone and Android</p>
+        <p class="what">An RSS reader that syncs with FreshRSS and saves articles to read offline.</p>
+        <div class="links">
+          <a href="https://apps.apple.com/us/app/blaze-feeds-smart-rss-reader/id6743965767" aria-label="Blaze Feeds on the App Store">App Store</a>
+          <a href="https://play.google.com/store/apps/details?id=com.nikhil.blazefeeds" aria-label="Blaze Feeds on Google Play">Google Play</a>
+          <a href="https://blazefeeds.nikpatil.com" aria-label="Blaze Feeds website">Website</a>
+        </div>
       </div>
-    </div>
-    <p class="what">An RSS reader that syncs with FreshRSS and saves articles to read offline.</p>
-    <div class="links">
-      <a class="btn" href="https://apps.apple.com/us/app/blaze-feeds-smart-rss-reader/id6743965767" aria-label="Blaze Feeds on the App Store">App Store</a>
-      <a class="btn" href="https://play.google.com/store/apps/details?id=com.nikhil.blazefeeds" aria-label="Blaze Feeds on Google Play">Google Play</a>
-      <a class="btn site" href="https://blazefeeds.nikpatil.com" aria-label="Blaze Feeds website">Website</a>
-    </div>
-  </article>
+    </article>
+  </div>
+
+  <section class="playdate" id="playdate" aria-labelledby="playdate-title">
+    <h2 id="playdate-title">Playdate apps and games</h2>
+    <ul class="menu">
+      <li id="nitrate">
+        <h3><a href="https://nikhilpatil12.itch.io/nitrate"><span class="card"><img src="/apps/playdate/nitrate.webp" alt="Nitrate on itch.io" width="350" height="155"></span></a></h3>
+        <p>Crank the projector on a silent film.</p>
+      </li>
+      <li id="radiator">
+        <h3><a href="https://nikhilpatil12.itch.io/radiator"><span class="card"><img src="/apps/playdate/radiator.webp" alt="Radiator on itch.io" width="350" height="155"></span></a></h3>
+        <p>Internet radio. Turn the crank to tune. <a class="demo" href="https://nikhilpatil12.itch.io/radiator-demo" aria-label="Radiator free demo on itch.io">Free demo</a></p>
+      </li>
+      <li id="deskweather">
+        <h3><a href="https://nikhilpatil12.itch.io/deskweather"><span class="card"><img src="/apps/playdate/deskweather.webp" alt="DeskWeather on itch.io" width="350" height="155"></span></a></h3>
+        <p>A desk clock with live weather.</p>
+      </li>
+      <li id="hexacrank">
+        <h3><a href="https://nikhilpatil12.itch.io/hexacrank"><span class="card"><img src="/apps/playdate/hexacrank.webp" alt="HexaCrank on itch.io" width="350" height="155"></span></a></h3>
+        <p>Dodge the walls as they close in.</p>
+      </li>
+      <li id="cranklish">
+        <h3><a href="https://nikhilpatil12.itch.io/cranklish"><span class="card"><img src="/apps/playdate/cranklish.webp" alt="Cranklish on itch.io" width="350" height="155"></span></a></h3>
+        <p>Find the word in six guesses.</p>
+      </li>
+      <li class="about"><p>All on itch.io, for <a href="https://play.date">Playdate</a>, the yellow handheld with a crank.</p></li>
+    </ul>
+  </section>
 </main>
 </body>
 </html>
