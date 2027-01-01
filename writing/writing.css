@@ -1,0 +1,46 @@
+/* Shared by /writing/ and its articles. The colors match @theme in styles/raw.css. */
+:root {
+  color-scheme: dark;
+  --primary: #0a192f;
+  --panel: #112240;
+  --line: #2a3b57;
+  --secondary: #64ffda;
+  --text: #ccd6f6;
+  --muted: #a3b1c6;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--primary); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+  color: var(--text);
+  font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1, h2, .home, .date, .more, th, code, pre { font-family: "Lucida Console", "Courier New", monospace; }
+h1 { margin: 0.5rem 0 0; color: var(--secondary); font-size: clamp(1.375rem, 6vw, 2rem); line-height: 1.25; text-wrap: balance; }
+h2 { margin: 2.25rem 0 0.5rem; color: #fff; font-size: 1.1875rem; line-height: 1.35; }
+p, ul, ol { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.375rem; }
+li { margin-bottom: 0.5rem; }
+strong { color: #fff; }
+a { color: var(--secondary); text-underline-offset: 4px; }
+a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.home, .more a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; }
+.home { margin-right: 1.25rem; color: var(--text); }
+.date { margin: 0.5rem 0 1.5rem; color: var(--muted); font-size: 0.8125rem; }
+code { font-size: 0.875em; color: #fff; }
+pre { overflow-x: auto; margin: 0 0 1rem; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--panel); line-height: 1.5; }
+.table { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 0.5rem; }
+table { width: 100%; min-width: 32rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+th, td { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+tr:last-child > * { border-bottom: 0; }
+tbody tr:last-child > * { border-bottom: 0; }
+thead tr:last-child > * { border-bottom: 1px solid var(--line); }
+th { font-size: 0.8125rem; font-weight: normal; color: var(--muted); }
+.more { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 2.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.list { padding: 0; list-style: none; }
+.list h2 { margin-bottom: 0.25rem; }
+.list p { margin: 0; }
+.list .date { margin-top: 0.25rem; }
+@media (hover: hover) { .home:hover, .more a:hover { color: #fff; } }

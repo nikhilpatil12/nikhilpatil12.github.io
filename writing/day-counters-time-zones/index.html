@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why day counters break across time zones and clock changes | Nikhil Patil</title>
+<meta name="description" content="A day is not always 24 hours. How my day counter app handles clock changes and travel, with the test cases that catch the usual mistakes.">
+<link rel="canonical" href="https://www.nikpatil.com/writing/day-counters-time-zones/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Nikhil Patil">
+<meta property="og:url" content="https://www.nikpatil.com/writing/day-counters-time-zones/">
+<meta property="og:title" content="Why day counters break across time zones and clock changes">
+<meta property="og:description" content="A day is not always 24 hours. How my day counter app handles clock changes and travel, with the test cases that catch the usual mistakes.">
+<meta property="og:image" content="https://www.nikpatil.com/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nikhil Patil, software engineer, with screenshots of three projects">
+<meta property="article:published_time" content="2027-01-01">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a192f">
+<link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+<link rel="stylesheet" href="/writing/writing.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "Why day counters break across time zones and clock changes",
+ "description": "A day is not always 24 hours. How my day counter app handles clock changes and travel, with the test cases that catch the usual mistakes.",
+ "datePublished": "2027-01-01",
+ "inLanguage": "en",
+ "mainEntityOfPage": "https://www.nikpatil.com/writing/day-counters-time-zones/",
+ "image": "https://www.nikpatil.com/images/og-image.png",
+ "author": {
+  "@type": "Person",
+  "@id": "https://www.nikpatil.com/#person",
+  "name": "Nikhil Patil",
+  "url": "https://www.nikpatil.com/"
+ }
+}
+</script>
+</head>
+<body>
+<header>
+<nav aria-label="Site"><a class="home" href="/">nikpatil.com</a><a class="home" href="/writing/">Writing</a></nav>
+<h1>Why day counters break across time zones and clock changes</h1>
+<p class="date">Nikhil Patil, <time datetime="2027-01-01">January 1, 2027</time></p>
+</header>
+<main>
+<p><strong>Dividing the elapsed seconds by 86,400 does not count days. It counts blocks of 24 hours, and a day can last 23 or 25.</strong> To count days the way people do, take the calendar date at each end and subtract the dates.</p>
+<p>I build <a href="https://apps.apple.com/us/app/ember-streak-days-since/id6848653092">Ember</a>, an iPhone app that counts the time since something happened. Its main number looks like the easiest thing in the app. These are the cases that make it hard.</p>
+
+<h2>Two questions that sound the same</h2>
+<p>You stop smoking at 11 pm on Saturday. At five past midnight, is that day one? By the calendar, yes: it is a new day. By the clock, only 65 minutes have passed.</p>
+<p>Both answers are reasonable, so Ember offers both. One mode counts calendar days and the other counts full 24-hour periods. What matters is choosing one on purpose. Most bugs come from code that means the first and calculates the second.</p>
+
+<h2>Cases worth testing</h2>
+<p>These use New York, where clocks moved forward on March 8, 2026 and back on November 1, 2026.</p>
+<div class="table" tabindex="0" role="region" aria-label="Test cases for counting days">
+<table>
+<thead><tr><th scope="col">From and to</th><th scope="col">Real time</th><th scope="col">Calendar days</th><th scope="col">24-hour periods</th></tr></thead>
+<tbody>
+<tr><td>Mar 7, 11:00 pm to Mar 8, 12:05 am</td><td>1 h 5 min</td><td>1</td><td>0</td></tr>
+<tr><td>Mar 7, noon to Mar 8, noon</td><td>23 h</td><td>1</td><td>0</td></tr>
+<tr><td>Oct 31, 11:00 pm to Nov 1, 11:00 pm</td><td>25 h</td><td>1</td><td>1</td></tr>
+<tr><td>Nov 1, 12:30 am to Nov 1, 11:30 pm</td><td>24 h</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<p>The second row is the classic bug: a streak that should go up at noon is stuck for another hour. The last row is stranger. A full 24 hours pass without the date changing.</p>
+
+<h2>Comparing midnights is not enough either</h2>
+<p>The usual fix is to move both times back to the start of their day and count the days between them. In Swift:</p>
+<pre tabindex="0"><code>let days = calendar.dateComponents(
+    [.day],
+    from: calendar.startOfDay(for: start),
+    to: calendar.startOfDay(for: now)
+).day</code></pre>
+<p>That works in New York. It fails where the clocks change at midnight, because on that date midnight does not exist. In Cairo, April 24, 2026 begins at 1:00 am. I ran the code above from that day to the next and got <strong>0 days</strong>, because only 23 hours separate the two starts.</p>
+<p>So Ember reads the local year, month and day at each end, then rebuilds both dates in UTC, which has no clock changes. In Dart:</p>
+<pre tabindex="0"><code>int calendarDays(DateTime start, DateTime now) {
+  final a = start.toLocal();
+  final b = now.toLocal();
+  return DateTime.utc(b.year, b.month, b.day)
+      .difference(DateTime.utc(a.year, a.month, a.day))
+      .inDays;
+}</code></pre>
+<p>Every day in UTC is exactly 24 hours here, so the division is safe.</p>
+
+<h2>What happens when you travel</h2>
+<p>Ember saves the start as a moment in UTC and works out the calendar date wherever the phone is now. That means the calendar count can change on a flight.</p>
+<p>Say you start at 10 pm on June 1 in New York, and it is now 9 am on June 2. That is one calendar day. In Tokyo those same two moments are 11 am and 10 pm on June 2, so the count is zero. The 24-hour count is the same everywhere.</p>
+<p>The other option is to save the time zone with the start and always use it. Then the number never moves when you travel, but it goes up at an odd local time. Neither is wrong. Decide which one your users would expect.</p>
+
+<h2>Months need their own rule</h2>
+<p>What is one month after January 31? Ember uses the last day of February, so the 28th or the 29th. Without a rule like that, showing &ldquo;1 month, 3 days&rdquo; can give you negative days or skip a month.</p>
+
+<h2>Widgets have to know about tomorrow</h2>
+<p>An iPhone widget is not running all the time. It gives the system a list of views and the times to show them. Ember's widget prepares the next seven midnights, each two seconds late so the date has definitely changed.</p>
+<p>Those times come from the calendar too. Adding 86,400 seconds to midnight lands on 1 am or 11 pm when the clocks change, and the widget would show the wrong number for an hour.</p>
+
+<h2>A short checklist</h2>
+<ul>
+<li>Decide whether you mean calendar days or 24-hour periods, and say so in the app.</li>
+<li>Save the moment in UTC. Work out dates only when you show them.</li>
+<li>Subtract dates, not seconds.</li>
+<li>Test both clock changes, a place that changes at midnight, a flight, January 31 and February 29.</li>
+</ul>
+<p class="more"><a href="https://apps.apple.com/us/app/ember-streak-days-since/id6848653092">Ember on the App Store</a><a href="/writing/">More writing</a></p>
+</main>
+</body>
+</html>
